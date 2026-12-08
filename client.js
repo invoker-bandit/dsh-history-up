@@ -308,13 +308,31 @@ window.__ModuleLoader__.load({
      * Two routes reach the same level, deliberately. A drill (Tab or the row's
      * chevron) sets `drilled`, and the root row's own pick re-enters the trigger
      * with `continue: true`, which leaves `/history` in the draft as the query —
-     * so typing it also opens the list. Only a bare `/` shows the root.
+     * so typing it also opens the list. A bare `/` or a prefix of the command
+     * name shows the root.
      *
      * @param {object} req - the candidate request.
      * @returns {boolean} whether the entry list is showing.
      */
     function isPicked(req) {
-      return req.drilled === true || req.query.trim() === COMMAND_NAME;
+      return req.drilled === true || req.query.trim().toLowerCase() === COMMAND_NAME;
+    }
+
+    /**
+     * Whether the root row belongs under this query.
+     *
+     * The menu concatenates every source's rows for one query, so a row that
+     * ignores the query is offered for `/compact`, `/mode`, … as well. That is
+     * not merely clutter: the pipeline settles this source synchronously while
+     * the host command source waits on its catalog, and its reducer keeps the
+     * highlight on the first group that lands. A row here therefore parks the
+     * menu's initial selection on the bottom row of a command query.
+     *
+     * @param {string} query - the live text after the trigger, trimmed.
+     * @returns {boolean} whether the root row may be offered.
+     */
+    function offersRoot(query) {
+      return query === '' || COMMAND_NAME.startsWith(query.toLowerCase());
     }
 
     /**
@@ -330,6 +348,8 @@ window.__ModuleLoader__.load({
       if (req.signal.aborted) return Promise.resolve([]);
 
       if (!isPicked(req)) {
+        // Never answer for a query that is not this command (see offersRoot).
+        if (!offersRoot(req.query.trim())) return Promise.resolve([]);
         return Promise.resolve([
           {
             name: COMMAND_NAME,

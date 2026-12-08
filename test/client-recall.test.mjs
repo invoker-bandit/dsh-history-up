@@ -5,8 +5,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-const CLIENT = new URL('../client.js', import.meta.url).pathname
+// `URL.pathname` keeps the leading slash, so on Windows the result is
+// `/D:/…/client.js` and `readFileSync` resolves it against the current drive
+// root, producing `D:\D:\…`. The URL-to-path conversion handles every platform.
+const CLIENT = fileURLToPath(new URL('../client.js', import.meta.url))
 
 /* ------------------------------------------------------------------ fake DOM */
 
@@ -576,6 +580,33 @@ test('a bare / offers one drillable row carrying a glyph', async () => {
   assert.equal(typeof rows[0].icon, 'function', 'the row needs a glyph')
   assert.equal(rows[0].drill, true, 'the chevron is what opens the second level')
   assert.equal(rows[0].value, 'root')
+})
+
+test('a query that is not a prefix of the command offers no row', async () => {
+  const plugin = boot()
+  const p = picker(plugin, { entries: [{ seq: 0, text: 'alpha' }] })
+  // The menu concatenates every source for one query, so answering here is what
+  // used to put a '历史输入' row under `/compact` and take its first highlight.
+  for (const query of ['c', 'co', 'compact', 'mode', 'x', 'hx']) {
+    assert.deepEqual(await p.source.candidates(p.session, req({ query, signal: p.signal })), [], query)
+  }
+})
+
+test('a query that prefixes the command name still offers the row', async () => {
+  const plugin = boot()
+  const p = picker(plugin, { entries: [{ seq: 0, text: 'alpha' }] })
+  for (const query of ['h', 'hi', 'hist', 'HIST']) {
+    const rows = await p.source.candidates(p.session, req({ query, signal: p.signal }))
+    assert.equal(rows.length, 1, query)
+    assert.equal(rows[0].value, 'root')
+  }
+})
+
+test('the command name opens the list in any case', async () => {
+  const plugin = boot()
+  const p = picker(plugin, { entries: [{ seq: 0, text: 'alpha' }, { seq: 1, text: 'beta' }] })
+  const rows = await p.source.candidates(p.session, req({ query: 'HISTORY', signal: p.signal }))
+  assert.deepEqual(rows.map(r => r.name), ['beta', 'alpha'])
 })
 
 test('drilling or typing /history opens the prompt list', async () => {
