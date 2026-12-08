@@ -308,7 +308,7 @@ found *only* because the stand-in was faithful. An earlier version had neither
   first-line rule, every modifier/repeat/composition/modal guard, session routing,
   cleanup on unmount, the two-level `/history` source (glyph, drill, breadcrumb,
   ordering, the 20-row cap, elision and detail, an empty session, a cancelled
-  signal, a pick writing through, unknown-value refusal), and the config form
+  signal, a pick writing through, unknown-value refusal, query gating), and the config form
   (reading the Host value, saving with the revision fence, refusing an
   out-of-range draft, degrading when `form` is absent or read-only, the summary
   view).

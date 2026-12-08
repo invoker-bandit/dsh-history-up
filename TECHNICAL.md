@@ -196,7 +196,7 @@ node test/run.mjs
 **schemastery 那个替身刻意复刻了真实行为**——边界、默认值、报错措辞、`volatile()` 标记，以及 volatile 字段的 cell 包装。这不是洁癖：三个配置坑里有两个**只**因为替身逼真才被测出来。早期替身既没有 `volatile()` 也不包 cell，于是"字段没标 volatile"和"忘记 `.get()`"两个真 bug 全都测不出来。
 
 - `test/host-fold.test.mjs`：合成 Session 事件驱动折叠（记录、注入上下文、surface 替换、条数上限、引用稳定性、畸形输入），覆盖 `Config`（默认值、范围拒绝、配置值传到折叠、volatile 标记、宿主 volatile 折叠存活、原生 schema 识别、cell 解包），外加"不得注册 host 命令"。
-- `test/client-recall.test.mjs`：用极小的 hook 框架和假元素树运行**真实的 `client.js`**，覆盖回溯走位、前缀过滤、首行规则、修饰键/长按/输入法组字/弹窗防护、会话路由、卸载清理，`/history` 的两级 source（图标、drill、面包屑、倒序、20 条上限、截断与副标题、空会话、取消信号、选中写入、未知值拒绝），以及配置表单（读宿主值、保存带 revision 栅栏、越界不可存、`form` 缺失/只读时降级、summary 视图）。
+- `test/client-recall.test.mjs`：用极小的 hook 框架和假元素树运行**真实的 `client.js`**，覆盖回溯走位、前缀过滤、首行规则、修饰键/长按/输入法组字/弹窗防护、会话路由、卸载清理，`/history` 的两级 source（图标、drill、面包屑、倒序、20 条上限、截断与副标题、空会话、取消信号、选中写入、未知值拒绝、查询门控），以及配置表单（读宿主值、保存带 revision 栅栏、越界不可存、`form` 缺失/只读时降级、summary 视图）。
 
 > 测试替身赶不上真实包时，**拿真实包验证**。本项目里"提交成功但行为不对"的两次根因，都是靠 `cd $DSH_PROFILE_DIR && node -e "import('@invoker-bandit/dsh-history-up')"` 才定性的。
 
