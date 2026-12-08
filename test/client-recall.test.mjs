@@ -5,8 +5,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-const CLIENT = new URL('../client.js', import.meta.url).pathname
+// `URL.pathname` keeps the leading slash, so on Windows the result is
+// `/D:/…/client.js` and `readFileSync` resolves it against the current drive
+// root, producing `D:\D:\…`. The URL-to-path conversion handles every platform.
+const CLIENT = fileURLToPath(new URL('../client.js', import.meta.url))
 
 /* ------------------------------------------------------------------ fake DOM */
 
